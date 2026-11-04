@@ -1,7 +1,7 @@
 PATH:=/home/jmfriedt/qemu_stm32/arm-softmmu:$(PATH)
 # PATH:=$(HOME)/qemu_stm32/arm-softmmu:$(PATH)
 PROJ_NAME =test
-SRCS=main_uart.o function.o
+SRCS=main_uart.o function.o display.o
 DIRECTORY=/home/jmfriedt/libopencm3
 
 BOARD ?= stm32f103
@@ -87,6 +87,9 @@ racine.o: racine/racine.c
 
 fixed.o: racine/fixed.c
 	$(CC) $(CFLAGS) -c racine/fixed.c -o fixed.o
+
+display.o: display.c
+	$(CC) $(CFLAGS) -c display.c
 
 clean:
 	rm *.o $(PROJ_NAME).elf $(PROJ_NAME).bin

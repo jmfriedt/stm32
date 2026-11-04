@@ -1,14 +1,14 @@
+#include <libopencm3/stm32/usart.h> // USART1
+
+#ifdef with_newlib
 #include <stdlib.h>
 #include <reent.h>
 #include <sys/stat.h>
 
-#include <libopencm3/stm32/usart.h> // USART1
-
 _ssize_t _read(int file, void *ptr, size_t len) {return 0;}
 
 _ssize_t _write(int file, const void *ptr, size_t len)
-{
- unsigned int i;
+{unsigned int i;
  const char *c;
  c=ptr;
  for (i=0;i<len;i++) usart_send_blocking(USART1, c[i]);
@@ -16,43 +16,27 @@ _ssize_t _write(int file, const void *ptr, size_t len)
 }
 
 
-int _close(  
-    int file)
-{
-	return 0;
+int _close(int file)
+{return 0;}
+
+
+_off_t _lseek(int file, _off_t ptr, int dir)
+{return (_off_t)0;	/*  Always indicate we are at file beginning.  */
 }
 
 
-_off_t _lseek(
-    int file, 
-    _off_t ptr, 
-    int dir)
-{
-	return (_off_t)0;	/*  Always indicate we are at file beginning.  */
+int _fstat(int file, struct stat *st)
+{//  Always set as character device
+ st->st_mode = S_IFCHR;
+ // assigned to strong type with implicit
+ // signed/unsigned conversion.  Required by newlib.
+ return 0;
 }
-
-
-int _fstat(
-    int file, 
-    struct stat *st)
-{
-	/*  Always set as character device.				*/
-	st->st_mode = S_IFCHR;
-	/* assigned to strong type with implicit 	*/
-	/* signed/unsigned conversion.  Required by 	*/
-	/* newlib.					*/
-
-	return 0;
-}
-
 
 int _isatty(int file); // avoid warning 
 
 int _isatty(int file)
-{
-	return 1;
-}
-
+{return 1;}
 
 #if 0
 static void _exit (int n) {
@@ -91,10 +75,10 @@ void * _sbrk(ptrdiff_t nbytes)
  base = heap_ptr;	          //  Point to end of heap.  
  heap_ptr += nbytes;  	          //  Increase heap.  
 
-usart_send(USART1,((nbytes&0xf000)>>12)+'0');
-usart_send(USART1,((nbytes&0x0f00)>> 8)+'0');
-usart_send(USART1,((nbytes&0x00f0)>> 4)+'0');
-usart_send(USART1,(nbytes&0x000f)    +'0');
-	return base;		/*  Return pointer to start of new heap area.*/
+ usart_send(USART1,((nbytes&0xf000)>>12)+'0');
+ usart_send(USART1,((nbytes&0x0f00)>> 8)+'0');
+ usart_send(USART1,((nbytes&0x00f0)>> 4)+'0');
+ usart_send(USART1,(nbytes&0x000f)    +'0');
+ return base;  //  Return pointer to start of new heap area.
 }
-
+#endif
