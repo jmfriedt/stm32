@@ -2,6 +2,7 @@
 // http://www.micromouseonline.com/2013/05/05/using-usart1-on-the-stm32f4discovery/
 
 #define usart1
+#include "display.h"
 #include "uart.h"
 
 int main()
@@ -15,7 +16,7 @@ int main()
    my_putchar(sizeof(int)+'0');
    my_putchar('\r');
    my_putchar('\n');
-   delay(0xffff);
+   for (int k=0;k<0xff;k++) delay(0xffff);
   }
  return 0;
 }

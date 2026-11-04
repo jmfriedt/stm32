@@ -4,6 +4,11 @@
 #include <libopencm3/stm32/timer.h>
 #include <libopencm3/stm32/flash.h> // definitions du timer
 
+#include <libopencm3/cm3/dwt.h> // gettick()
+#include <libopencm3/cm3/scs.h> // gettick()
+
+#include "uart.h"
+
 #define usart1
 
 void core_clock_setup(void)
@@ -22,27 +27,6 @@ void my_putchar(unsigned char ch)
 	usart_send_blocking(USART1, ch);
 //	usart_send_blocking(USART2, ch);
 }
-
-void my_puts(char *buf)
-{
-	int i=0; // nbre de caractère initialisé à 0
-	char tmp=0; // caractere actuels
-	do
-	{
-		tmp=buf[i];
-		i++;
-		my_putchar(tmp);
-	}
-	while(tmp !='\0'); // on boucle tant qu'on n'est pas arrivé à l'\0
-}
-
-void delay(unsigned int delay)
-{
-	volatile unsigned int i;
-	for(i=0;i<delay;i++)
-		__asm__("nop");
-}
-
 
 void init_gpio(void)
 {
@@ -81,7 +65,6 @@ void clock_setup(void)
 	rcc_periph_clock_enable(RCC_USART1);
 	rcc_periph_clock_enable(RCC_USART2);
 }
-
 
 void led_set(int msk)
 {
@@ -143,3 +126,17 @@ void usart_setup(void)
 	/* Finally enable the USART. */
 	usart_enable(USART2);
 }
+
+#ifndef STM32F10X_LD_VL
+void gettick_init(void)
+{
+	SCS_DEMCR |= SCS_DEMCR_TRCENA;
+	DWT_CYCCNT = 0;
+	DWT_CTRL |= DWT_CTRL_CYCCNTENA;
+}
+
+long gettick(void)
+{
+	return DWT_CYCCNT;
+}
+#endif

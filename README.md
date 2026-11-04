@@ -3,34 +3,35 @@ Assumes libopencm3 (https://github.com/libopencm3/libopencm3) is installed (``gi
 
 For STM32F1(00)-VL-Discovery board, 
 ```shell
-ln -s Makefile.stm32f100 Makefile
-make
+BOARD=stm32f100 make
 ```
 
 For STM32F4 based boards,
 ```shell
-ln -s Makefile.stm32f4 Makefile
-make
+BOARD=stm32f4 Makefile
 ```
 
-For STM32F1(03) based boards,
+For STM32F103 based boards,
 ```shell
-ln -s Makefile.stm32f1 Makefile
-make
+BOARD=stm32f103 make
+```
+
+To emulate the behaviour on PC,
+```shell
+BOARD=pc make
 ```
 
 For running on qemu, Andre Beckus' version of qemu for STM32 as found at
 https://github.com/beckus/qemu_stm32 is no longer usable (relying on Python2) and
 ```shell
-make -f Makefile.stm32f1 qemu
+BOARD=stm32f103 make qemu
 ```
 will no longer run. See https://gist.github.com/franzflasch/6c52f28eb1327213d5e83e299bd775eb for alternative version of QEMU supporting the STM32F1.
 
 The software architecture is organized to provide functions with the same prototype (input
-and output arguments) for various microcontroller architectures and select upon linking
-which version is used with portable, common main functions. Start with ``main_uart.c`` as
-a basic example, and link the appropriate ``Makefile.*`` to ``Makefile`` (ln -s) to compile
-for the given target using ``make``.
+and output arguments) for various microcontroller architectures and select with the ``BOARD``
+argument which target is selected. Start with ``main_uart.c`` as a basic example, and link the 
+appropriate ``uart_*`` to link for the given target.
 
 # Getting familiar with GDB (STM32F100VL-Discovery/QEMU)
 
