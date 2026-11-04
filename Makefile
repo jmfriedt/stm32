@@ -52,6 +52,8 @@ all:$(PROJ_NAME).bin
 $(PROJ_NAME).bin: $(PROJ_NAME).elf
 ifneq ($(BOARD),pc)
 	arm-none-eabi-objcopy -Obinary $(PROJ_NAME).elf $(PROJ_NAME).bin
+else
+	cp $(PROJ_NAME).elf $(PROJ_NAME).bin
 endif
 
 $(PROJ_NAME).elf: $(SRCS)
