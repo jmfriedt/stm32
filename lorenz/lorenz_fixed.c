@@ -38,6 +38,3 @@ for (cp=0;cp<20;cp++)
    affiche(y);my_putchar(' ');
    affiche(z);my_putchar('\r');my_putchar('\n');
 }
-
-
-
