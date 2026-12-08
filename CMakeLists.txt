@@ -63,9 +63,7 @@ if(NOT BOARD STREQUAL "pc")
         DEPENDS ${PROJ_NAME}
         COMMENT "Generating binary image"
     )
-
 else()
-
     add_custom_command(
         OUTPUT ${PROJ_NAME}.bin
         COMMAND ${CMAKE_COMMAND} -E copy
@@ -73,80 +71,44 @@ else()
                 ${CMAKE_CURRENT_BINARY_DIR}/${PROJ_NAME}.bin
         DEPENDS ${PROJ_NAME}
     )
-
 endif()
 
 add_custom_target(bin ALL DEPENDS ${PROJ_NAME}.bin)
 
-# --------------------------------------------------
 # Flash
-# --------------------------------------------------
-
 if(BOARD STREQUAL "stm32f103")
-
     add_custom_target(flash
-        COMMAND stm32flash.sh -w
-                ${CMAKE_CURRENT_BINARY_DIR}/${PROJ_NAME}.bin
-                /dev/ttyUSB0
+        COMMAND stm32flash.sh -w ${CMAKE_CURRENT_BINARY_DIR}/${PROJ_NAME}.bin /dev/ttyUSB0
         DEPENDS bin
     )
-
 elseif(BOARD STREQUAL "stm32f100")
-
     add_custom_target(flash
-        COMMAND st-flash write
-                ${CMAKE_CURRENT_BINARY_DIR}/${PROJ_NAME}.bin
-                0x8000000
+        COMMAND st-flash write ${CMAKE_CURRENT_BINARY_DIR}/${PROJ_NAME}.bin 0x8000000
         DEPENDS bin
     )
-
 endif()
 
-# --------------------------------------------------
 # QEMU
-# --------------------------------------------------
-
 if(BOARD STREQUAL "stm32f100")
-
     add_custom_target(qemu
-        COMMAND qemu-system-arm
-                -M stm32-vl-discovery
-                -serial stdio
+        COMMAND qemu-system-arm -M stm32-vl-discovery -serial stdio
                 -kernel ${CMAKE_CURRENT_BINARY_DIR}/${PROJ_NAME}.bin
         DEPENDS bin
         USES_TERMINAL
     )
-
 elseif(BOARD STREQUAL "stellaris")
-
     add_custom_target(qemu
-        COMMAND qemu-system-arm
-                -cpu cortex-m3
-                -machine lm3s6965evb
-                -nographic
-                -vga none
-                -net none
-                -serial mon:stdio
-                -kernel $<TARGET_FILE:${PROJ_NAME}>
+        COMMAND qemu-system-arm -cpu cortex-m3 -machine lm3s6965evb -nographic -vga none
+                -net none -serial mon:stdio -kernel $<TARGET_FILE:${PROJ_NAME}>
         DEPENDS ${PROJ_NAME}
         USES_TERMINAL
     )
-
 endif()
 
-# --------------------------------------------------
 # QEMU with GDB
-# --------------------------------------------------
-
 add_custom_target(qemu-gdb
-    COMMAND qemu-system-arm
-            -M stm32-vl-discovery
-            -s
-            -serial stdio
-            -serial stdio
-            -serial stdio
+    COMMAND qemu-system-arm -M stm32-vl-discovery -s -serial stdio -serial stdio -serial stdio
             -kernel ${CMAKE_CURRENT_BINARY_DIR}/${PROJ_NAME}.bin
     DEPENDS bin
     USES_TERMINAL
 )
-
