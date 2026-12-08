@@ -129,3 +129,12 @@ Breakpoint 1, fact (n=5) at factoriel.c:7
 7       {volatile int __attribute__((unused)) tmp=n;
 (gdb) 
 ```
+
+## CMake
+
+```
+mkdir build
+cd build
+cmake ../ -DBOARD=pc
+./stm32.elf
+```
