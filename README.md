@@ -132,6 +132,7 @@ Breakpoint 1, fact (n=5) at factoriel.c:7
 
 ## CMake
 
+``Makefile`` generator:
 ```
 mkdir build
 cd build
